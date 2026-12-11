@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #000;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: #000;
+  }
+
+  #dogPhoto {
+    width: 104%;
+    height: 104%;
+    margin-left: -2%;
+    margin-top: -2%;
+    object-fit: cover;
+    display: block;
+    opacity: 0;
+    animation:
+      fadeIn 3s ease-in forwards,
+      subtleShake 0.25s infinite linear;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  @keyframes subtleShake {
+    0%   { transform: translate(0px, 0px) rotate(0deg); }
+    20%  { transform: translate(-2px, 1px) rotate(-0.3deg); }
+    40%  { transform: translate(2px, -1px) rotate(0.3deg); }
+    60%  { transform: translate(-1px, -2px) rotate(-0.2deg); }
+    80%  { transform: translate(1px, 2px) rotate(0.2deg); }
+    100% { transform: translate(0px, 0px) rotate(0deg); }
+  }
+
+  #caption {
+    position: fixed;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #ff0000;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 32px;
+    font-weight: normal;
+    text-align: center;
+    z-index: 10;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* Hidden video player used only for audio */
+  #bgAudioVideo {
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<div id="container">
+  <img id="dogPhoto" src="dog.jpg" alt="">
+  <div id="caption">he's always watching</div>
+</div>
+
+<!-- Removed 'loop' so the 'ended' event fires when the song finishes -->
+<video id="bgAudioVideo" src="audio.mov" autoplay playsinline></video>
+
+<script>
+  const media = document.getElementById("bgAudioVideo");
+  const REDIRECT_URL = "https://try-against-me.my.canva.site/page-5";
+
+  // Redirect straight to page-5 as soon as the song ends
+  media.addEventListener("ended", () => {
+    try {
+      window.top.location.href = REDIRECT_URL;
+    } catch (e) {
+      window.location.href = REDIRECT_URL;
+    }
+  });
+
+  async function startAudioAutomatically() {
+    try {
+      media.muted = false;
+      await media.play();
+    } catch (err) {
+      // Fallback if browser blocks unmuted autoplay: start muted and unmute on any interaction
+      try {
+        media.muted = true;
+        await media.play();
+      } catch (e) {}
+    }
+  }
+
+  function unlockAudio() {
+    media.muted = false;
+    media.play().catch(() => {});
+    window.removeEventListener("pointerdown", unlockAudio);
+    window.removeEventListener("keydown", unlockAudio);
+    window.removeEventListener("touchstart", unlockAudio);
+  }
+
+  window.addEventListener("DOMContentLoaded", startAudioAutomatically);
+  window.addEventListener("load", startAudioAutomatically);
+  window.addEventListener("pointerdown", unlockAudio);
+  window.addEventListener("keydown", unlockAudio);
+  window.addEventListener("touchstart", unlockAudio);
+</script>
+</body>
+</html>
